@@ -162,7 +162,6 @@ function CustomCursor() {
       mouse.y = e.clientY
     }
 
-    // Используем gsap.ticker для плавного обновления (аналог useFrame, но вне Canvas)
     const update = () => {
       const dt = 1.0 - Math.pow(1.0 - 0.15, gsap.ticker.deltaRatio())
       pos.x += (mouse.x - pos.x) * dt
@@ -183,10 +182,56 @@ function CustomCursor() {
   return <div ref={cursorRef} className="custom-cursor" />
 }
 
-// 5. Main Page Component
+// 5. Loading Screen
+function LoadingScreen({ ready }) {
+  return (
+    <div style={{
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      width: '100%',
+      height: '100%',
+      background: '#070707',
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      zIndex: 9999999,
+      transition: 'opacity 1s ease-in-out',
+      pointerEvents: ready ? 'none' : 'auto',
+      opacity: ready ? 0 : 1
+    }}>
+      <div style={{
+        color: 'white',
+        fontFamily: '"Outfit", sans-serif',
+        fontSize: '1rem',
+        letterSpacing: '0.4em',
+        opacity: 0.8,
+        animation: 'pulse 2s infinite'
+      }}>
+        LOADING...
+      </div>
+      <style>{`
+        @keyframes pulse {
+          0% { opacity: 0.4; }
+          50% { opacity: 1; }
+          100% { opacity: 0.4; }
+        }
+      `}</style>
+    </div>
+  )
+}
+
+// 6. Main Page Component
 export default function GlassScene() {
   const [isLight, setIsLight] = useState(false)
   const [btnHovered, setBtnHovered] = useState(false)
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    // Ждем полной инициализации ассетов
+    const timer = setTimeout(() => setReady(true), 1500)
+    return () => clearTimeout(timer)
+  }, [])
 
   return (
     <div
@@ -202,6 +247,7 @@ export default function GlassScene() {
         cursor: 'none'
       }}
     >
+      <LoadingScreen ready={ready} />
       <CustomCursor />
       <Overlay isLight={isLight} setIsLight={setIsLight} setBtnHovered={setBtnHovered} />
 
